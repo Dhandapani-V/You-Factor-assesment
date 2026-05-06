@@ -23,12 +23,22 @@ const Sidebar = ({ isOpen, onToggle }) => {
   const { user } = useSelector((state) => state.auth);
   const { totalQuantity } = useSelector((state) => state.cart);
   const [loading, setLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   
   // Simulate loading for skeleton
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 500);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const shouldHideSidebar = !isOpen && isMobile;
   
   // Handle logout action
   const handleLogout = () => {
@@ -46,11 +56,15 @@ const Sidebar = ({ isOpen, onToggle }) => {
   if (loading) {
     return <SidebarSkeleton />;
   }
+
+  if (shouldHideSidebar) {
+    return null;
+  }
   
   return (
     <motion.div
-      initial={{ width: isOpen ? 250 : 80, display: !isOpen ? 'none' : 'block' }}
-      animate={{ width: isOpen ? 250 : 80, display: !isOpen ? 'none' : 'block' }}
+      initial={{ width: isOpen ? 250 : 80 }}
+      animate={{ width: isOpen ? 250 : 80 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
       className="bg-gradient-to-b from-gray-900 to-gray-800 text-white h-screen fixed left-0 top-0 z-20 shadow-2xl"
     >
@@ -85,7 +99,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
         
         {/* Cart Section */}
         <div className={`p-4 border-b border-gray-700 ${!isOpen && 'flex justify-center'}`}>
-          <div className="relative" style={{display:'flex'}}>
+          <div className="relative flex items-center">
             <FaShoppingCart className="w-6 h-6 text-gray-300" />
             {isOpen && (
             <span className="ml-3 text-sm">My Cart ({totalQuantity} items)</span>
